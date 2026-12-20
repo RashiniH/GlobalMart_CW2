@@ -1,0 +1,154 @@
+Silver rows read: 2500
+Low-outcome rule: Stock_Capacity > 0 AND Current_Stock_Level / Stock_Capacity < 0.25
+
+===== RDD LINEAGE: toDebugString() =====
+(3) PythonRDD[44] at RDD at PythonRDD.scala:53 []
+ |  MapPartitionsRDD[43] at mapPartitions at PythonRDD.scala:160 []
+ |  ShuffledRDD[42] at partitionBy at NativeMethodAccessorImpl.java:0 []
+ +-(3) PairwiseRDD[41] at reduceByKey at D:\Rashini\GDR\BDA - Year 4\Semester 1\Big Data\6DATA006W_CW2_w2053038_Gomes\GlobalMart_CW2\phase1_lakehouse\03_plans.py:41 []
+    |  PythonRDD[40] at reduceByKey at D:\Rashini\GDR\BDA - Year 4\Semester 1\Big Data\6DATA006W_CW2_w2053038_Gomes\GlobalMart_CW2\phase1_lakehouse\03_plans.py:41 []
+    |  MapPartitionsRDD[39] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[38] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  SQLExecutionRDD[37] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[36] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  MapPartitionsRDD[35] at javaToPython at NativeMethodAccessorImpl.java:0 []
+    |  FileScanRDD[34] at javaToPython at NativeMethodAccessorImpl.java:0 []
+
+===== DATAFRAME: explain(extended=True), before execution =====
+== Parsed Logical Plan ==
+'Aggregate ['category, 'Section_ID], ['category, 'Section_ID, count(1) AS count#1116L]
++- Filter ((Stock_Capacity#55 > cast(0 as double)) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25))
+   +- Project [category#72, Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55]
+      +- Relation [Timestamp#48,Warehouse_ID#49,Section_ID#50,Shelf_ID#51,product_id#52,RFID_Tag_ID#53,Current_Stock_Level#54,Stock_Capacity#55,Temperature_C#56,Humidity_%#57,Order_ID#58,Order_Quantity#59,Order_Fulfillment_Time_sec#60,Picking_Route_ID#61,Agent_ID#62,Transport_Delay_sec#63,Actual_Demand#64,Target#65,source_row_number#66,ingest_timestamp#67,source_file#68,source_dataset#69,`Humidity_%`#70,record_id#71,... 8 more fields] parquet
+
+== Analyzed Logical Plan ==
+category: string, Section_ID: string, count: bigint
+Aggregate [category#72, Section_ID#50], [category#72, Section_ID#50, count(1) AS count#1116L]
++- Filter ((Stock_Capacity#55 > cast(0 as double)) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25))
+   +- Project [category#72, Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55]
+      +- Relation [Timestamp#48,Warehouse_ID#49,Section_ID#50,Shelf_ID#51,product_id#52,RFID_Tag_ID#53,Current_Stock_Level#54,Stock_Capacity#55,Temperature_C#56,Humidity_%#57,Order_ID#58,Order_Quantity#59,Order_Fulfillment_Time_sec#60,Picking_Route_ID#61,Agent_ID#62,Transport_Delay_sec#63,Actual_Demand#64,Target#65,source_row_number#66,ingest_timestamp#67,source_file#68,source_dataset#69,`Humidity_%`#70,record_id#71,... 8 more fields] parquet
+
+== Optimized Logical Plan ==
+Aggregate [category#72, Section_ID#50], [category#72, Section_ID#50, count(1) AS count#1116L]
++- Project [category#72, Section_ID#50]
+   +- Filter ((isnotnull(Stock_Capacity#55) AND isnotnull(Current_Stock_Level#54)) AND ((Stock_Capacity#55 > 0.0) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25)))
+      +- Relation [Timestamp#48,Warehouse_ID#49,Section_ID#50,Shelf_ID#51,product_id#52,RFID_Tag_ID#53,Current_Stock_Level#54,Stock_Capacity#55,Temperature_C#56,Humidity_%#57,Order_ID#58,Order_Quantity#59,Order_Fulfillment_Time_sec#60,Picking_Route_ID#61,Agent_ID#62,Transport_Delay_sec#63,Actual_Demand#64,Target#65,source_row_number#66,ingest_timestamp#67,source_file#68,source_dataset#69,`Humidity_%`#70,record_id#71,... 8 more fields] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[category#72, Section_ID#50], functions=[count(1)], output=[category#72, Section_ID#50, count#1116L])
+   +- Exchange hashpartitioning(category#72, Section_ID#50, 200), ENSURE_REQUIREMENTS, [plan_id=255]
+      +- HashAggregate(keys=[category#72, Section_ID#50], functions=[partial_count(1)], output=[category#72, Section_ID#50, count#1198L])
+         +- Project [category#72, Section_ID#50]
+            +- Filter (((isnotnull(Stock_Capacity#55) AND isnotnull(Current_Stock_Level#54)) AND (Stock_Capacity#55 > 0.0)) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25))
+               +- FileScan parquet [Section_ID#50,Current_Stock_Level#54,Stock_Capacity#55,category#72] Batched: true, DataFilters: [isnotnull(Stock_Capacity#55), isnotnull(Current_Stock_Level#54), (Stock_Capacity#55 > 0.0), ((Cu..., Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/D:/Rashini/GDR/BDA - Year 4/Semester 1/Big Data/6DATA006W_C..., PartitionFilters: [], PushedFilters: [IsNotNull(Stock_Capacity), IsNotNull(Current_Stock_Level), GreaterThan(Stock_Capacity,0.0)], ReadSchema: struct<Section_ID:string,Current_Stock_Level:double,Stock_Capacity:double>
+
+
+
+===== RESULT CHECK =====
+Groups (category, Section_ID): RDD=60 DataFrame=60
+Total low-outcome records: RDD=688 DataFrame=688
+Results identical: True
+
+===== TIMING (seconds, includes reading the Delta table) =====
+RDD runs:       3.84, 3.57, 3.61, 3.48, 3.46 | median 3.57
+DataFrame runs: 1.11, 0.78, 0.67, 0.59, 0.47 | median 0.67
+Note: run 1 of each includes one-off JVM/Python warm-up; dataset is only 2,500 rows.
+
+===== DATAFRAME: explain(formatted), after execution =====
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- == Final Plan ==
+   * HashAggregate (9)
+   +- AQEShuffleRead (8)
+      +- ShuffleQueryStage (7), Statistics(sizeInBytes=2.8 KiB, rowCount=60)
+         +- Exchange (6)
+            +- * HashAggregate (5)
+               +- * Project (4)
+                  +- * Filter (3)
+                     +- * ColumnarToRow (2)
+                        +- Scan parquet  (1)
++- == Initial Plan ==
+   HashAggregate (14)
+   +- Exchange (13)
+      +- HashAggregate (12)
+         +- Project (11)
+            +- Filter (10)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/D:/Rashini/GDR/BDA - Year 4/Semester 1/Big Data/6DATA006W_CW2_w2053038_Gomes/GlobalMart_CW2/lakehouse/silver/warehouse_iot]
+PushedFilters: [IsNotNull(Stock_Capacity), IsNotNull(Current_Stock_Level), GreaterThan(Stock_Capacity,0.0)]
+ReadSchema: struct<Section_ID:string,Current_Stock_Level:double,Stock_Capacity:double>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+
+(3) Filter [codegen id : 1]
+Input [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+Condition : (((isnotnull(Stock_Capacity#55) AND isnotnull(Current_Stock_Level#54)) AND (Stock_Capacity#55 > 0.0)) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25))
+
+(4) Project [codegen id : 1]
+Output [2]: [category#72, Section_ID#50]
+Input [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+
+(5) HashAggregate [codegen id : 1]
+Input [2]: [category#72, Section_ID#50]
+Keys [2]: [category#72, Section_ID#50]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1725L]
+Results [3]: [category#72, Section_ID#50, count#1726L]
+
+(6) Exchange
+Input [3]: [category#72, Section_ID#50, count#1726L]
+Arguments: hashpartitioning(category#72, Section_ID#50, 200), ENSURE_REQUIREMENTS, [plan_id=645]
+
+(7) ShuffleQueryStage
+Output [3]: [category#72, Section_ID#50, count#1726L]
+Arguments: 0
+
+(8) AQEShuffleRead
+Input [3]: [category#72, Section_ID#50, count#1726L]
+Arguments: coalesced
+
+(9) HashAggregate [codegen id : 2]
+Input [3]: [category#72, Section_ID#50, count#1726L]
+Keys [2]: [category#72, Section_ID#50]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1643L]
+Results [3]: [category#72, Section_ID#50, count(1)#1643L AS count#1644L]
+
+(10) Filter
+Input [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+Condition : (((isnotnull(Stock_Capacity#55) AND isnotnull(Current_Stock_Level#54)) AND (Stock_Capacity#55 > 0.0)) AND ((Current_Stock_Level#54 / Stock_Capacity#55) < 0.25))
+
+(11) Project
+Output [2]: [category#72, Section_ID#50]
+Input [4]: [Section_ID#50, Current_Stock_Level#54, Stock_Capacity#55, category#72]
+
+(12) HashAggregate
+Input [2]: [category#72, Section_ID#50]
+Keys [2]: [category#72, Section_ID#50]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1725L]
+Results [3]: [category#72, Section_ID#50, count#1726L]
+
+(13) Exchange
+Input [3]: [category#72, Section_ID#50, count#1726L]
+Arguments: hashpartitioning(category#72, Section_ID#50, 200), ENSURE_REQUIREMENTS, [plan_id=623]
+
+(14) HashAggregate
+Input [3]: [category#72, Section_ID#50, count#1726L]
+Keys [2]: [category#72, Section_ID#50]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1643L]
+Results [3]: [category#72, Section_ID#50, count(1)#1643L AS count#1644L]
+
+(15) AdaptiveSparkPlan
+Output [3]: [category#72, Section_ID#50, count#1644L]
+Arguments: isFinalPlan=true
+
+

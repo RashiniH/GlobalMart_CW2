@@ -1,0 +1,23 @@
+Initial Dim_ProductState rows (one per product_id): 100
+Change batch size: 100 (seed=42, effective_from=2025-01-01 00:00:00, SYNTHETIC)
+Products with a changed scd_value: 80 | unchanged (skipped): 20
+BEFORE (sample products): 
+{'product_id': 'P101', 'scd_value': 57.0, 'valid_from': '2024-01-18 03:50:00', 'valid_to': None, 'is_current': True, 'change_origin': 'native_latest_record'}
+{'product_id': 'P102', 'scd_value': 99.0, 'valid_from': '2024-01-17 13:20:00', 'valid_to': None, 'is_current': True, 'change_origin': 'native_latest_record'}
+{'product_id': 'P103', 'scd_value': 84.0, 'valid_from': '2024-01-18 07:50:00', 'valid_to': None, 'is_current': True, 'change_origin': 'native_latest_record'}
+AFTER (same products): 
+{'product_id': 'P101', 'scd_value': 57.0, 'valid_from': '2024-01-18 03:50:00', 'valid_to': '2025-01-01 00:00:00', 'is_current': False, 'change_origin': 'native_latest_record'}
+{'product_id': 'P101', 'scd_value': 31.0, 'valid_from': '2025-01-01 00:00:00', 'valid_to': None, 'is_current': True, 'change_origin': 'synthetic_change_batch'}
+{'product_id': 'P102', 'scd_value': 99.0, 'valid_from': '2024-01-17 13:20:00', 'valid_to': '2025-01-01 00:00:00', 'is_current': False, 'change_origin': 'native_latest_record'}
+{'product_id': 'P102', 'scd_value': 62.0, 'valid_from': '2025-01-01 00:00:00', 'valid_to': None, 'is_current': True, 'change_origin': 'synthetic_change_batch'}
+{'product_id': 'P103', 'scd_value': 84.0, 'valid_from': '2024-01-18 07:50:00', 'valid_to': '2025-01-01 00:00:00', 'is_current': False, 'change_origin': 'native_latest_record'}
+{'product_id': 'P103', 'scd_value': 79.0, 'valid_from': '2025-01-01 00:00:00', 'valid_to': None, 'is_current': True, 'change_origin': 'synthetic_change_batch'}
+Total rows after merge: 180 (expected 180)
+Products with more than one current row: 0 (expected 0)
+Closed rows missing valid_to: 0 (expected 0)
+Current rows with valid_to set: 0 (expected 0)
+Delta history:
+  v3 MERGE {'numOutputRows': '180', 'numTargetBytesAdded': '4091', 'numTargetRowsInserted': '80', 'numTargetFilesAdded': '1', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '1', 'numTargetRowsMatchedUpdated': '80', 'executionTimeMs': '18174', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '20', 'rewriteTimeMs': '1041', 'numTargetRowsUpdated': '80', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '2013', 'numSourceRows': '160', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '3537'}
+  v2 WRITE {'numOutputRows': '100', 'numOutputBytes': '3537', 'numFiles': '1'}
+  v1 MERGE {'numOutputRows': '180', 'numTargetBytesAdded': '4091', 'numTargetRowsInserted': '80', 'numTargetFilesAdded': '1', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '1', 'numTargetRowsMatchedUpdated': '80', 'executionTimeMs': '17354', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '20', 'rewriteTimeMs': '1109', 'numTargetRowsUpdated': '80', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '2258', 'numSourceRows': '160', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '3537'}
+  v0 WRITE {'numOutputRows': '100', 'numOutputBytes': '3537', 'numFiles': '1'}

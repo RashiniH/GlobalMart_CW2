@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets - never commit these
+.env
+kaggle.json
+local.settings.json
+*.key
+
+# Generated output - recreate by running the scripts
+lakehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+
+# Old personal files
+*.docx
+# Generated output
+lakehouse/
+spark-warehouse/
+metastore_db/
+derby.log
+*.docx

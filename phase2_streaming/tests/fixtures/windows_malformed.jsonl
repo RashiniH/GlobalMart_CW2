@@ -1,0 +1,5 @@
+{"category":"W1","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":33,"AvgMetricValue":0.9102,"MaxLatencyMs":97000}
+this is not json
+{"category":"W2","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":34}
+{"category":"W3","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":33,"AvgMetricValue":"high","MaxLatencyMs":95000}
+

@@ -1,0 +1,4 @@
+{"category":"W1","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":33,"AvgMetricValue":0.9102,"MaxLatencyMs":97000}
+{"category":"W2","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":34,"AvgMetricValue":0.8801,"MaxLatencyMs":99000}
+{"category":"W3","WindowEnd":"2026-01-01T10:00:10.0000000Z","EventVolume":33,"AvgMetricValue":0.7600,"MaxLatencyMs":95000}
+{"category":"W1","WindowEnd":"2026-01-01T10:00:20.0000000Z","EventVolume":33,"AvgMetricValue":0.6000,"MaxLatencyMs":90000}

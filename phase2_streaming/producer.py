@@ -5,7 +5,7 @@ WHAT THIS SCRIPT EMITS
     Timestamp order, as streaming events. These are replayed, source-derived events -
     NOT live IoT telemetry. Every event carries data_origin so this is visible downstream.
 
-EVENT CONTRACT (7 required fields + 3 provenance labels)
+EVENT CONTRACT (7 required fields + 4 provenance labels)
     event_id         deterministic: evt-<row number in the raw file>
     product_id       Product_ID
     category         Warehouse_ID (operational grouping, not a merchandise category)
@@ -18,10 +18,17 @@ EVENT CONTRACT (7 required fields + 3 provenance labels)
     data_origin      label: replayed_from_kaggle_warehouse_iot
     source_timestamp the ORIGINAL native Timestamp, preserved unchanged
     replay_start_utc when this replay run started (documents the timestamp adjustment)
+    replay_mode      chronological | stress (see REPLAY MODES)
 
 EVENT TYPE RULE (documented, deterministic from --seed)
     risk ratio > 0.75  -> alert
     otherwise          -> seeded weighted choice: rfid_scan 50%, pick 30%, pack 20%
+
+REPLAY MODES
+    chronological (default)  rows in native Timestamp order, as the dataset records them
+    stress                   TEST SCENARIO ONLY: the same native rows ordered by risk ratio,
+                             highest first, to exercise the Phase 2.3 alert path. Labelled
+                             replay_mode=stress on every event; not a chronological replay.
 
 ROBUSTNESS
     * 5-20 events/sec (coursework limit), paced with asyncio, no drift build-up
@@ -34,6 +41,7 @@ ROBUSTNESS
 USAGE
     python phase2_streaming/producer.py --dry-run --max-events 60 --rate 20
     python phase2_streaming/producer.py --dry-run --chaos 0.3          # shows retries
+    python phase2_streaming/producer.py --dry-run --mode stress --max-events 600 --rate 20
     python phase2_streaming/producer.py --rate 10                      # real Event Hubs
 """
 import argparse
@@ -92,17 +100,22 @@ def pick_event_type(risk, rng):
     return rng.choices(names, weights=weights)[0]
 
 
-def load_rows():
-    """Raw rows sorted by native Timestamp (ties keep original file order)."""
+def load_rows(mode="chronological"):
+    """Raw rows. chronological: native Timestamp order (ties keep file order).
+    stress: the same rows ordered by risk ratio, highest first (test scenario only)."""
     with open(RAW, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     for i, row in enumerate(rows, start=1):
         row["_row"] = i
-    rows.sort(key=lambda r: (r["Timestamp"], r["_row"]))
+    if mode == "stress":
+        rows.sort(key=lambda r: (-risk_ratio(float(r["Current_Stock_Level"]),
+                                             float(r["Stock_Capacity"])), r["_row"]))
+    else:
+        rows.sort(key=lambda r: (r["Timestamp"], r["_row"]))
     return rows
 
 
-def build_event(row, rng, replay_start):
+def build_event(row, rng, replay_start, mode):
     risk = risk_ratio(float(row["Current_Stock_Level"]), float(row["Stock_Capacity"]))
     return {
         "event_id": f"evt-{row['_row']:06d}",
@@ -115,6 +128,7 @@ def build_event(row, rng, replay_start):
         "data_origin": ORIGIN,
         "source_timestamp": row["Timestamp"],
         "replay_start_utc": replay_start,
+        "replay_mode": mode,
     }
 
 
@@ -175,12 +189,12 @@ def install_signal_handlers(stop):
 async def run(args):
     rng = random.Random(args.seed)
     chaos_rng = random.Random(args.seed + 1)
-    rows = load_rows()
+    rows = load_rows(args.mode)
     if args.max_events:
         rows = rows[: args.max_events]
     replay_start = utc_iso(datetime.now(timezone.utc))
     stats = {"sent": 0, "failed": 0, "retries": 0, "emitted": 0, "high_risk": 0,
-             "types": Counter(), "categories": Counter()}
+             "types": Counter(), "categories": Counter(), "windows": {}}
 
     producer = None
     if not args.dry_run:
@@ -198,6 +212,7 @@ async def run(args):
     log.info("Starting %s | %d source rows | %.0f events/sec | seed %d | replay_start %s",
              mode, len(rows), args.rate, args.seed, replay_start)
     log.info("Origin label: %s (replayed, source-derived; not live IoT telemetry)", ORIGIN)
+    log.info("Replay mode: %s", args.mode)
 
     interval = 1.0 / args.rate
     pending = []
@@ -210,13 +225,19 @@ async def run(args):
             if stop.is_set():
                 log.info("Shutdown requested - stopping emission")
                 break
-            event = build_event(row, rng, replay_start)
+            event = build_event(row, rng, replay_start, args.mode)
             pending.append(event)
             stats["emitted"] += 1
             stats["types"][event["event_type"]] += 1
             stats["categories"][event["category"]] += 1
             if event["metric_value"] > ALERT_RISK:
                 stats["high_risk"] += 1
+            # preview of the Stream Analytics 10 s tumbling windows (per warehouse)
+            epoch = datetime.fromisoformat(
+                event["event_timestamp"].replace("Z", "+00:00")).timestamp()
+            wkey = (int(epoch // 10), event["category"])
+            wsum, wcount = stats["windows"].get(wkey, (0.0, 0))
+            stats["windows"][wkey] = (wsum + event["metric_value"], wcount + 1)
             if args.show and stats["emitted"] <= args.show:
                 log.info("sample event: %s", json.dumps(event))
 
@@ -254,6 +275,10 @@ async def run(args):
         if stats["emitted"]:
             log.info("share of events with metric_value > %.2f: %.1f%%", ALERT_RISK,
                      100.0 * stats["high_risk"] / stats["emitted"])
+            over = [k for k, (ws, wc) in stats["windows"].items() if ws / wc > ALERT_RISK]
+            log.info("window preview (10 s tumbling, per warehouse): %d windows, "
+                     "%d with AvgMetricValue > %.2f (first/last windows may be partial)",
+                     len(stats["windows"]), len(over), ALERT_RISK)
         log.info("Graceful shutdown complete")
 
 
@@ -274,6 +299,9 @@ def parse_args():
     p.add_argument("--chaos", type=float, default=0.0,
                    help="probability of a simulated send failure (to demonstrate retries)")
     p.add_argument("--show", type=int, default=3, help="log the first N events in full")
+    p.add_argument("--mode", choices=("chronological", "stress"), default="chronological",
+                   help="chronological = native Timestamp order; stress = highest risk first "
+                        "(test scenario for the alert path)")
     return p.parse_args()
 
 

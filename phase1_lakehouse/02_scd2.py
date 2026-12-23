@@ -2,15 +2,17 @@ import os
 import sys
 import random
 from pyspark.sql import SparkSession, Window, functions as F
-from delta import configure_spark_with_delta_pip, DeltaTable
+from delta import DeltaTable
+from lakehouse_io import TARGET_ADLS, describe_target, get_spark, layer_path
 
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 BASE = "lakehouse"
-SILVER = f"{BASE}/silver/warehouse_iot"
-DIM = f"{BASE}/gold/dim_product_state"
-EVIDENCE = "evidence/phase_1/scd2_evidence.txt"
+SILVER = layer_path("silver", "warehouse_iot")
+DIM = layer_path("gold", "dim_product_state")
+EVIDENCE = ("evidence/phase_1/scd2_evidence_adls.txt" if TARGET_ADLS
+            else "evidence/phase_1/scd2_evidence.txt")
 SEED = 42
 CHANGE_TS = "2025-01-01 00:00:00"      # SYNTHETIC effective time of the change batch
 MAX_PRODUCTS = 500
@@ -20,9 +22,9 @@ builder = (SparkSession.builder.appName("cw2-scd2").master("local[*]")
            .config("spark.sql.catalog.spark_catalog",
                    "org.apache.spark.sql.delta.catalog.DeltaCatalog")
            .config("spark.sql.session.timeZone", "UTC"))
-spark = configure_spark_with_delta_pip(builder).getOrCreate()
+spark = get_spark(builder)
 spark.sparkContext.setLogLevel("ERROR")
-out = []
+out = [describe_target()]
 
 
 def fmt(df):

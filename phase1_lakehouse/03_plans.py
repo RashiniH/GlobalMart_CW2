@@ -5,13 +5,14 @@ import statistics
 import sys
 import time
 from pyspark.sql import SparkSession, functions as F
-from delta import configure_spark_with_delta_pip
+from lakehouse_io import TARGET_ADLS, describe_target, get_spark, layer_path
 
 os.environ["PYSPARK_PYTHON"] = sys.executable
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
-SILVER = "lakehouse/silver/warehouse_iot"
-EVIDENCE = "evidence/phase_1/plans_rdd_vs_df.txt"
+SILVER = layer_path("silver", "warehouse_iot")
+EVIDENCE = ("evidence/phase_1/plans_rdd_vs_df_adls.txt" if TARGET_ADLS
+            else "evidence/phase_1/plans_rdd_vs_df.txt")
 THRESHOLD = 0.25        # EVEN low-outcome rule: stock / capacity < 0.25, capacity > 0
 RUNS = 5
 
@@ -20,9 +21,9 @@ builder = (SparkSession.builder.appName("cw2-plans").master("local[*]")
            .config("spark.sql.catalog.spark_catalog",
                    "org.apache.spark.sql.delta.catalog.DeltaCatalog")
            .config("spark.sql.session.timeZone", "UTC"))
-spark = configure_spark_with_delta_pip(builder).getOrCreate()
+spark = get_spark(builder)
 spark.sparkContext.setLogLevel("ERROR")
-out = []
+out = [describe_target()]
 
 base = (spark.read.format("delta").load(SILVER)
         .select("category", "Section_ID", "Current_Stock_Level", "Stock_Capacity"))

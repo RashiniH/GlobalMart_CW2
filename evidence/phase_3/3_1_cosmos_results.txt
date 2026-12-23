@@ -1,0 +1,6 @@
+Upserted: 1000 | total RU: 8950.0
+product_id: 100 keys | docs per key min 2, median 10.0, max 16
+category: 3 keys | docs per key min 303, median 336, max 361
+Point read: 1.00 RU
+Single-partition projected query: 13 docs, 3.11 RU
+Cross-partition query: 308 docs, 9.95 RU

@@ -7,18 +7,34 @@ os.environ["PYSPARK_PYTHON"] = sys.executable          # avoids Windows worker e
 os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
 
 RAW = "data/raw/warehouse_iot_dataset.csv"
-BASE = "lakehouse"                                      # later: abfss:// ADLS path
 DATASET = "colabsss/warehouse-iot-multi-source-operations-data"
-EVIDENCE = "evidence/phase_1/counts_medallion.txt"
+ACCOUNT = "stbdacw2w2053038"
+USE_ADLS = os.environ.get("USE_ADLS") == "1"
+EVIDENCE = ("evidence/phase_1/counts_medallion_adls.txt" if USE_ADLS
+            else "evidence/phase_1/counts_medallion.txt")
+
+
+def path(layer):
+    if USE_ADLS:
+        return f"abfss://{layer}@{ACCOUNT}.dfs.core.windows.net/warehouse_iot"
+    return f"lakehouse/{layer}/warehouse_iot"
 
 builder = (SparkSession.builder.appName("cw2-medallion").master("local[*]")
            .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
            .config("spark.sql.catalog.spark_catalog",
                    "org.apache.spark.sql.delta.catalog.DeltaCatalog")
            .config("spark.sql.session.timeZone", "UTC"))
-spark = configure_spark_with_delta_pip(builder).getOrCreate()
+extra = []
+if USE_ADLS:
+    builder = builder.config(
+        f"spark.hadoop.fs.azure.account.key.{ACCOUNT}.dfs.core.windows.net",
+        os.environ["ADLS_KEY"])
+    extra = ["org.apache.hadoop:hadoop-azure:3.3.4"]   # ADLS driver
+spark = configure_spark_with_delta_pip(builder, extra_packages=extra).getOrCreate()
+
 spark.sparkContext.setLogLevel("ERROR")
 log = []
+log.append("Paths: " + ", ".join(path(x) for x in ("bronze", "silver", "gold")))
 
 # ---------------- BRONZE: native columns, all strings, plus provenance ----------------
 raw = (spark.read.option("header", True).option("inferSchema", False).csv(RAW))
@@ -28,19 +44,19 @@ bronze = (raw
     .withColumn("ingest_timestamp", F.current_timestamp())
     .withColumn("source_file", F.lit("warehouse_iot_dataset.csv"))
     .withColumn("source_dataset", F.lit(DATASET)))
-bronze.write.format("delta").mode("overwrite").save(f"{BASE}/bronze/warehouse_iot")
-n_bronze = spark.read.format("delta").load(f"{BASE}/bronze/warehouse_iot").count()
+bronze.write.format("delta").mode("overwrite").save(path("bronze"))
+n_bronze = spark.read.format("delta").load(path("bronze")).count()
 log.append(f"Bronze rows: {n_bronze}")
 log.append("Bronze columns: " + ", ".join(bronze.columns))
 
 # ---------------- SILVER ----------------
-b = spark.read.format("delta").load(f"{BASE}/bronze/warehouse_iot")
+b = spark.read.format("delta").load(path("bronze"))
 silver = (b
     # typed native fields (names kept for auditability)
     .withColumn("Current_Stock_Level", F.col("Current_Stock_Level").cast("double"))
     .withColumn("Stock_Capacity", F.col("Stock_Capacity").cast("double"))
     .withColumn("Temperature_C", F.col("Temperature_C").cast("double"))
-    .withColumn("`Humidity_%`", F.col("`Humidity_%`").cast("double"))
+    .withColumn("Humidity_%", F.col("`Humidity_%`").cast("double"))
     .withColumn("Order_Quantity", F.col("Order_Quantity").cast("double"))
     .withColumn("Order_Fulfillment_Time_sec", F.col("Order_Fulfillment_Time_sec").cast("double"))
     .withColumn("Transport_Delay_sec", F.col("Transport_Delay_sec").cast("double"))
@@ -75,16 +91,16 @@ log.append(f"Silver null target_label: {valid.filter(F.col('target_label').isNul
 log.append(f"Distinct warehouses (partitions): {valid.select('category').distinct().count()}")
 
 (valid.write.format("delta").mode("overwrite").partitionBy("category")
-      .save(f"{BASE}/silver/warehouse_iot"))
+      .save(path("silver")))
 
 # ---------------- GOLD ----------------
-s = spark.read.format("delta").load(f"{BASE}/silver/warehouse_iot")
+s = spark.read.format("delta").load(path("silver"))
 gold = (s.groupBy("category", "product_id").agg(
     F.count("*").alias("record_count"),
     F.avg("primary_metric").alias("avg_stock_level_units"),
     F.avg("secondary_metric").alias("avg_fulfillment_time_sec"),
     F.avg("target_label").alias("at_risk_rate")))
-gold.write.format("delta").mode("overwrite").save(f"{BASE}/gold/warehouse_iot")
+gold.write.format("delta").mode("overwrite").save(path("gold"))
 log.append(f"Gold groups (category x product_id): {gold.count()}")
 
 # class balance, useful later for AutoML

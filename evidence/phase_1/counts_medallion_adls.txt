@@ -1,0 +1,10 @@
+Paths: abfss://bronze@stbdacw2w2053038.dfs.core.windows.net/warehouse_iot, abfss://silver@stbdacw2w2053038.dfs.core.windows.net/warehouse_iot, abfss://gold@stbdacw2w2053038.dfs.core.windows.net/warehouse_iot
+Bronze rows: 2500
+Bronze columns: Timestamp, Warehouse_ID, Section_ID, Shelf_ID, Product_ID, RFID_Tag_ID, Current_Stock_Level, Stock_Capacity, Temperature_C, Humidity_%, Order_ID, Order_Quantity, Order_Fulfillment_Time_sec, Picking_Route_ID, Agent_ID, Transport_Delay_sec, Actual_Demand, Target, source_row_number, ingest_timestamp, source_file, source_dataset
+Silver in: 2500 | rejected (null/empty product_id): 0 | out: 2500
+Silver record_id unique: True (2500 distinct)
+Silver null event_timestamp: 0
+Silver null target_label: 0
+Distinct warehouses (partitions): 3
+Gold groups (category x product_id): 300
+Target balance: 0=1702, 1=798

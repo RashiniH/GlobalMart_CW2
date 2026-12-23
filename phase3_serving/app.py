@@ -10,7 +10,7 @@ from azure.cosmos import CosmosClient
 SNAPSHOT = Path("phase3_serving/dashboard_snapshot.parquet")
 NAVY, AMBER, RED, TEAL = "#14213D", "#FCA311", "#D62828", "#1B998B"
 CSS = f"""<style>
-.hero{{background:{NAVY};color:#fff;border-radius:14px;padding:24px 28px;
+.hero{{margin-bottom:18px;background:{NAVY};color:#fff;border-radius:14px;padding:24px 28px;
  border-bottom:12px solid;border-image:repeating-linear-gradient(45deg,
  {AMBER} 0 16px,{NAVY} 16px 32px) 12}}
 .hero h1{{color:#fff;margin:0;padding:0;font-size:2.4rem}}

@@ -1,0 +1,12 @@
+Rule 'Target = 1 when Current_Stock_Level < Actual_Demand' agrees with the label on 100.0% of train rows
+Rule 'Target = 1 when Current_Stock_Level < Actual_Demand' agrees with the label on 100.0% of test rows
+
+feature set                         model                  test AUC  test F1
+all 10 features (as in the brief)   logistic regression       1.000    0.980
+all 10 features (as in the brief)   gradient boosting         1.000    0.988
+without Actual_Demand               logistic regression       0.931    0.772
+without Actual_Demand               gradient boosting         0.928    0.783
+without Current_Stock_Level         logistic regression       0.701    0.440
+without Current_Stock_Level         gradient boosting         0.679    0.414
+without both defining columns       logistic regression       0.476    0.031
+without both defining columns       gradient boosting         0.533    0.283

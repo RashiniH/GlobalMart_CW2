@@ -1,0 +1,143 @@
+{
+  "model": "gpt-4.1-mini",
+  "warehouse": "W1",
+  "input": {
+    "summary_context": "10 records, 3 at risk, average stock 104.5 units of average capacity 240.0, average temperature 23.1 C, average delay 64.9 s.",
+    "aggregates": {
+      "record_count": 10,
+      "at_risk_count": 3,
+      "avg_stock_units": 104.5,
+      "avg_capacity_units": 240.0,
+      "avg_temperature_c": 23.1,
+      "avg_delay_s": 64.9
+    },
+    "records": [
+      {
+        "product_id": "P174",
+        "warehouse": "W1",
+        "section": "A11",
+        "stock_units": 120,
+        "capacity_units": 235,
+        "temperature_c": 22.43,
+        "delay_s": 50,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P196",
+        "warehouse": "W1",
+        "section": "A17",
+        "stock_units": 134,
+        "capacity_units": 206,
+        "temperature_c": 25.78,
+        "delay_s": 15,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P140",
+        "warehouse": "W1",
+        "section": "A18",
+        "stock_units": 196,
+        "capacity_units": 212,
+        "temperature_c": 25.06,
+        "delay_s": 101,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P192",
+        "warehouse": "W1",
+        "section": "A02",
+        "stock_units": 155,
+        "capacity_units": 236,
+        "temperature_c": 24.64,
+        "delay_s": 69,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P144",
+        "warehouse": "W1",
+        "section": "A07",
+        "stock_units": 42,
+        "capacity_units": 286,
+        "temperature_c": 25.5,
+        "delay_s": 99,
+        "inventory_status": "at_risk"
+      },
+      {
+        "product_id": "P112",
+        "warehouse": "W1",
+        "section": "A09",
+        "stock_units": 47,
+        "capacity_units": 174,
+        "temperature_c": 21.49,
+        "delay_s": 57,
+        "inventory_status": "at_risk"
+      },
+      {
+        "product_id": "P146",
+        "warehouse": "W1",
+        "section": "A13",
+        "stock_units": 67,
+        "capacity_units": 265,
+        "temperature_c": 22.41,
+        "delay_s": 45,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P103",
+        "warehouse": "W1",
+        "section": "A01",
+        "stock_units": 84,
+        "capacity_units": 299,
+        "temperature_c": 24.12,
+        "delay_s": 54,
+        "inventory_status": "normal"
+      },
+      {
+        "product_id": "P188",
+        "warehouse": "W1",
+        "section": "A11",
+        "stock_units": 6,
+        "capacity_units": 210,
+        "temperature_c": 21.11,
+        "delay_s": 92,
+        "inventory_status": "at_risk"
+      },
+      {
+        "product_id": "P172",
+        "warehouse": "W1",
+        "section": "A11",
+        "stock_units": 194,
+        "capacity_units": 277,
+        "temperature_c": 18.06,
+        "delay_s": 67,
+        "inventory_status": "normal"
+      }
+    ]
+  },
+  "output": {
+    "key_findings": [
+      "Total of 10 inventory records analyzed",
+      "3 records identified as at risk",
+      "Average stock level is 104.5 units, which is less than half of average capacity of 240 units",
+      "Average temperature across records is 23.1 C",
+      "Average delay time is 64.9 seconds",
+      "At risk items have notably low stock units compared to capacity",
+      "Temperature varies between 18.06 C and 25.78 C across records",
+      "Delay times range from 15 to 101 seconds"
+    ],
+    "evidence_fields": [
+      "record_count",
+      "at_risk_count",
+      "avg_stock_units",
+      "avg_capacity_units",
+      "avg_temperature_c",
+      "avg_delay_s",
+      "stock_units",
+      "capacity_units",
+      "temperature_c",
+      "delay_s",
+      "inventory_status"
+    ],
+    "recommended_action": "Investigate the causes of risk status for the three at risk inventory items, focusing on their low stock levels and delay times. Consider adjusting stock replenishment and monitoring temperature and delay metrics to reduce risk and improve overall inventory health."
+  }
+}

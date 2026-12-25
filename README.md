@@ -18,7 +18,7 @@
 | Date accessed | 13 December 2026  |
 | File | `data/raw/warehouse_iot_dataset.csv` (unmodified original) |
 | Rows | 2,500 data rows (plus header) |
-| Licence | *(copy exactly as stated on the Kaggle page)* |
+| Licence | CC0: Public Domain (No Copyright) |
 
 Native columns (18): `Timestamp, Warehouse_ID, Section_ID, Shelf_ID, Product_ID, RFID_Tag_ID,
 Current_Stock_Level, Stock_Capacity, Temperature_C, Humidity_%, Order_ID, Order_Quantity,

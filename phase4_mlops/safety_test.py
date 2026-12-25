@@ -1,5 +1,4 @@
 """Phase 4.3: Azure AI Content Safety input/output guardrail tests."""
-from gettext import install
 import json
 import os
 from pathlib import Path

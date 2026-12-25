@@ -15,7 +15,7 @@
 | Dataset | Warehouse IoT Multi-Source Operations Data |
 | URL | https://www.kaggle.com/datasets/colabsss/warehouse-iot-multi-source-operations-data |
 | Publisher | colabsss |
-| Date accessed | 13 December 2026 *(check against your download date)* |
+| Date accessed | 13 December 2026  |
 | File | `data/raw/warehouse_iot_dataset.csv` (unmodified original) |
 | Rows | 2,500 data rows (plus header) |
 | Licence | *(copy exactly as stated on the Kaggle page)* |

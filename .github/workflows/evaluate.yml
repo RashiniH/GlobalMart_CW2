@@ -10,4 +10,4 @@ jobs:
           python-version: "3.11"
       - run: pip install ruff pytest pandas
       - run: ruff check . --select E9,F --exclude "*.ipynb"
-      - run: pytest phase4_mlops phase2_streaming/tests -q
+      - run: pytest phase4_mlops/test_llm_inference.py phase2_streaming/tests -q

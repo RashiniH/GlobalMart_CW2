@@ -84,6 +84,4 @@ python phase2_streaming\producer.py --dry-run --max-events 60 --rate 20
 
 Phases 3 and 4: *(to be completed)*
 
-## 6. Generative AI use
 
-See the declaration on page 2 of the Technical Report.

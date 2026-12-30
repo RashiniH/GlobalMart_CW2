@@ -6,7 +6,8 @@
 | Student ID terminal digit (D0) | 8 |
 | Allocated track | **EVEN** - Warehouse IoT & Multi-Source Operations |
 | Python / Spark | Python 3.11, PySpark 3.5.1, Delta Lake 3.2.0 |
-| Video demonstration |  |
+| Video demonstration | Drive Link - https://drive.google.com/file/d/1ViuHxcAePQ6O0m0a8vbHZ_Mn-S0BL3e4/view?usp=sharing 
+                      | Youtube link - https://youtu.be/PwUYXIzabAE
 
 ## 1. Source dataset (native data)
 
@@ -16,7 +17,7 @@
 | URL | https://www.kaggle.com/datasets/colabsss/warehouse-iot-multi-source-operations-data |
 | Publisher | colabsss |
 | Date accessed | 13 December 2026  |
-| File | `data/raw/warehouse_iot_dataset.csv` (unmodified original) |
+| File | `data/raw/warehouse_iot_dataset.csv` ( original) |
 | Rows | 2,500 data rows (plus header) |
 | Licence | CC0: Public Domain (No Copyright) |
 

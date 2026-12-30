@@ -26,3 +26,9 @@ spark-warehouse/
 metastore_db/
 derby.log
 *.docx
+
+# Generated dashboard data
+phase3_serving/gold_warehouse_iot_parquet/
+
+# Temporary or backup files
+*_backup_before_gold.py
